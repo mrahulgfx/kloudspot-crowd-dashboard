@@ -2,7 +2,8 @@
 
 A single-page dashboard for live and historical crowd analytics, built for the Kloudspot Frontend Software Engineer assessment.
 
-**Live demo:** _add your deployed URL here_
+**Live demo:** https://kloudspot-crowd-dashboard-rho.vercel.app  
+**Repository:** https://github.com/mrahulgfx/kloudspot-crowd-dashboard
 
 ## Features
 
