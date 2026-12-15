@@ -159,7 +159,7 @@ button {
 .login-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 400px;
+  grid-template-columns: 1fr 360px;
   align-items: center;
   gap: 48px;
   padding: 48px 10vw;
@@ -195,18 +195,30 @@ button {
 
 .login-card-body {
   display: grid;
-  gap: 18px;
-  padding: 24px;
+  gap: 20px;
+  padding: 22px 20px 20px;
 }
 
+/* Outlined fields with the label sitting on the top border, as in the design. */
 .field {
-  display: grid;
-  gap: 6px;
+  position: relative;
+  display: block;
 }
 
-.field > span {
-  font-size: 12px;
+.field-label {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  padding: 0 4px;
+  background: #fff;
+  font-size: 11px;
+  line-height: 16px;
   color: var(--muted);
+  pointer-events: none;
+}
+
+.field:focus-within .field-label {
+  color: var(--teal-700);
 }
 
 .field em {
@@ -217,9 +229,16 @@ button {
 .field input {
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px 12px;
+  border-radius: 4px;
+  padding: 12px 12px 10px;
   background: #fff;
+  font-size: 13px;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--teal-600);
+  box-shadow: 0 0 0 1px var(--teal-600);
 }
 
 .field input[aria-invalid='true'] {
@@ -385,7 +404,8 @@ button {
   border: 0;
   background: transparent;
   padding: 7px 4px;
-  max-width: 280px;
+  max-width: 240px;
+  field-sizing: content;
   cursor: pointer;
 }
 

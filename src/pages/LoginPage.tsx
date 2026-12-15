@@ -51,13 +51,10 @@ export function LoginPage() {
         </div>
         <div className="login-card-body">
           <label className="field">
-            <span>
-              Log In <em aria-hidden>*</em>
-            </span>
             <input
               type="email"
               autoComplete="username"
-              placeholder="Email"
+              inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={!!error}
@@ -65,16 +62,15 @@ export function LoginPage() {
               required
               autoFocus
             />
+            <span className="field-label">
+              Log In <em aria-hidden>*</em>
+            </span>
           </label>
           <label className="field">
-            <span>
-              Password <em aria-hidden>*</em>
-            </span>
             <div className="password-wrap">
               <input
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 aria-invalid={!!error}
@@ -91,6 +87,9 @@ export function LoginPage() {
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>
             </div>
+            <span className="field-label">
+              Password <em aria-hidden>*</em>
+            </span>
           </label>
           {error && (
             <p id="login-error" className="form-error" role="alert">

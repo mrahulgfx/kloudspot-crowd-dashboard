@@ -5,7 +5,7 @@ import { Card, InlineError, PageHeader, Skeleton, Trend } from '../components/Co
 import { DemographicsDonut, DemographicsTimeline, GenderLegend, OccupancyChart, OccupancyLegend } from '../components/Charts'
 import { useLive } from '../live/LiveContext'
 import { useSite } from '../site/SiteContext'
-import { dayRange, formatDwellLong, previousDay } from '../utils/time'
+import { DAY_MS, dayRange, formatDwellLong, previousDay } from '../utils/time'
 import { useAsync } from '../utils/useAsync'
 
 /** Historical aggregates refresh slowly; live occupancy comes from the socket. */
@@ -29,6 +29,8 @@ export function OverviewPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const range = useMemo(() => dayRange(activeDateKey, timeZone), [activeDateKey, timeZone, tick])
   const prev = useMemo(() => previousDay(range), [range])
+  // Charts always span the whole selected day, so "today" shows the hours still ahead.
+  const chartDomain = useMemo(() => ({ from: range.fromUtc, to: range.fromUtc + DAY_MS }), [range.fromUtc])
 
   useEffect(() => {
     if (!range.isToday) return
@@ -72,15 +74,6 @@ export function OverviewPage() {
   // Today: the socket value, falling back to the latest hourly bucket. Past days: the daily average.
   const occValue = range.isToday ? (liveOccupancy ?? lastValue(buckets)) : average(buckets)
   const occPrev = range.isToday ? lastValue(prevBuckets) : average(prevBuckets)
-
-  // Extend today's chart with the live reading so it moves between hourly buckets.
-  const chartBuckets = useMemo(() => {
-    if (!buckets) return []
-    if (!range.isToday || liveOccupancy == null || liveUpdatedAt == null) return buckets
-    const last = buckets[buckets.length - 1]
-    if (last && liveUpdatedAt <= last.utc) return buckets
-    return [...buckets, { utc: liveUpdatedAt, local: '', avg: liveOccupancy }]
-  }, [buckets, range.isToday, liveOccupancy, liveUpdatedAt])
 
   const gender = useMemo(() => {
     const b = demographics.data?.buckets ?? []
@@ -146,7 +139,12 @@ export function OverviewPage() {
         ) : occupancy.loading && !buckets ? (
           <Skeleton height={260} />
         ) : (
-          <OccupancyChart buckets={chartBuckets} timeZone={timeZone} liveAt={range.isToday ? (liveUpdatedAt ?? range.toUtc) : null} />
+          <OccupancyChart
+            buckets={buckets ?? []}
+            timeZone={timeZone}
+            domain={chartDomain}
+            liveAt={range.isToday ? (liveUpdatedAt ?? range.toUtc) : null}
+          />
         )}
       </Card>
 
@@ -167,7 +165,7 @@ export function OverviewPage() {
           ) : demographics.loading && !demographics.data ? (
             <Skeleton height={260} />
           ) : (
-            <DemographicsTimeline buckets={demographics.data?.buckets ?? []} timeZone={timeZone} />
+            <DemographicsTimeline buckets={demographics.data?.buckets ?? []} timeZone={timeZone} domain={chartDomain} />
           )}
         </Card>
       </div>

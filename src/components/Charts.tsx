@@ -61,18 +61,77 @@ export function GenderLegend() {
   )
 }
 
+const HOUR = 3_600_000
+
+export interface TimeDomain {
+  from: number
+  to: number
+}
+
+/** Round the y-axis up to a readable maximum with ~5 evenly spaced ticks (0, 50, 100, ...). */
+function niceScale(maxValue: number) {
+  if (maxValue <= 0) return { max: 10, ticks: [0, 2, 4, 6, 8, 10] }
+  const rough = maxValue / 5
+  const mag = 10 ** Math.floor(Math.log10(rough))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= rough) ?? 10 * mag
+  const max = Math.ceil((maxValue * 1.05) / step) * step
+  const ticks: number[] = []
+  for (let v = 0; v <= max + step / 2; v += step) ticks.push(Math.round(v * 100) / 100)
+  return { max, ticks }
+}
+
+/** Hour ticks across the domain, every `stepHours`, starting at the domain start (local midnight). */
+function hourTicks({ from, to }: TimeDomain, stepHours: number) {
+  const ticks: number[] = []
+  for (let t = from; t <= to; t += stepHours * HOUR) ticks.push(t)
+  return ticks
+}
+
+function timeAxisProps(domain: TimeDomain, firstPoint: number, timeZone: string) {
+  const lo = Math.min(domain.from, firstPoint)
+  return {
+    dataKey: 't',
+    type: 'number' as const,
+    scale: 'time' as const,
+    domain: [lo, domain.to],
+    ticks: hourTicks(domain, 2),
+    tickFormatter: (t: number) => formatHour(t, timeZone),
+    label: { value: 'Time', position: 'insideBottom' as const, offset: -12, fill: COLORS.axis, fontSize: 12 },
+    allowDataOverflow: true,
+    ...axisProps,
+  }
+}
+
+/** Red vertical "LIVE" tag at the top of the now-line, as in the design. */
+function LiveTag({ viewBox }: { viewBox?: { x?: number; y?: number } }) {
+  const x = viewBox?.x ?? 0
+  const y = viewBox?.y ?? 0
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <rect x={-8} y={-22} width={16} height={34} rx={3} fill={COLORS.live} />
+      <text x={0} y={-5} fill="#fff" fontSize={8} fontWeight={700} textAnchor="middle" dominantBaseline="middle" transform="rotate(-90 0 -5)">
+        LIVE
+      </text>
+    </g>
+  )
+}
+
 interface OccupancyChartProps {
   buckets: OccupancyBucket[]
   timeZone: string
+  /** The full x-axis range (the selected day), so "today" shows the rest of the day ahead. */
+  domain: TimeDomain
   liveAt?: number | null
 }
 
-export function OccupancyChart({ buckets, timeZone, liveAt }: OccupancyChartProps) {
+export function OccupancyChart({ buckets, timeZone, domain, liveAt }: OccupancyChartProps) {
   if (!buckets.length) return <EmptyChart message="No occupancy data for this period." />
   const data = buckets.map((b) => ({ t: b.utc, value: b.avg }))
+  const y = niceScale(Math.max(...data.map((d) => d.value)))
+  const xAxis = timeAxisProps(domain, data[0].t, timeZone)
   return (
     <ResponsiveContainer width="100%" height={260}>
-      <AreaChart data={data} margin={{ top: 24, right: 16, bottom: 18, left: 4 }}>
+      <AreaChart data={data} margin={{ top: 28, right: 16, bottom: 18, left: 4 }}>
         <defs>
           <linearGradient id="occFill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={COLORS.occupancy} stopOpacity={0.22} />
@@ -80,17 +139,10 @@ export function OccupancyChart({ buckets, timeZone, liveAt }: OccupancyChartProp
           </linearGradient>
         </defs>
         <CartesianGrid stroke={COLORS.grid} vertical />
-        <XAxis
-          dataKey="t"
-          type="number"
-          scale="time"
-          domain={['dataMin', 'dataMax']}
-          tickFormatter={(t: number) => formatHour(t, timeZone)}
-          label={{ value: 'Time', position: 'insideBottom', offset: -12, fill: COLORS.axis, fontSize: 12 }}
-          {...axisProps}
-        />
+        <XAxis {...xAxis} />
         <YAxis
-          allowDecimals={false}
+          domain={[0, y.max]}
+          ticks={y.ticks}
           width={48}
           label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 12 }}
           {...axisProps}
@@ -100,22 +152,19 @@ export function OccupancyChart({ buckets, timeZone, liveAt }: OccupancyChartProp
           formatter={(v) => [Math.round(Number(v)), 'Occupancy']}
         />
         <Area type="monotone" dataKey="value" stroke={COLORS.occupancy} strokeWidth={2} fill="url(#occFill)" isAnimationActive={false} />
-        {liveAt != null && (
-          <ReferenceLine
-            x={Math.min(liveAt, data[data.length - 1].t)}
-            stroke={COLORS.live}
-            strokeDasharray="4 3"
-            label={{ value: 'LIVE', position: 'top', fill: COLORS.live, fontSize: 10, fontWeight: 700 }}
-          />
+        {liveAt != null && liveAt <= domain.to && (
+          <ReferenceLine x={liveAt} stroke={COLORS.live} strokeDasharray="4 3" label={<LiveTag />} />
         )}
       </AreaChart>
     </ResponsiveContainer>
   )
 }
 
-export function DemographicsTimeline({ buckets, timeZone }: { buckets: DemographicsBucket[]; timeZone: string }) {
+export function DemographicsTimeline({ buckets, timeZone, domain }: { buckets: DemographicsBucket[]; timeZone: string; domain: TimeDomain }) {
   if (!buckets.length) return <EmptyChart message="No demographics data for this period." />
   const data = buckets.map((b) => ({ t: b.utc, male: b.male, female: b.female }))
+  const y = niceScale(Math.max(...data.map((d) => Math.max(d.male, d.female))))
+  const xAxis = timeAxisProps(domain, data[0].t, timeZone)
   return (
     <ResponsiveContainer width="100%" height={260}>
       <AreaChart data={data} margin={{ top: 12, right: 16, bottom: 18, left: 4 }}>
@@ -130,17 +179,10 @@ export function DemographicsTimeline({ buckets, timeZone }: { buckets: Demograph
           </linearGradient>
         </defs>
         <CartesianGrid stroke={COLORS.grid} vertical />
-        <XAxis
-          dataKey="t"
-          type="number"
-          scale="time"
-          domain={['dataMin', 'dataMax']}
-          tickFormatter={(t: number) => formatHour(t, timeZone)}
-          label={{ value: 'Time', position: 'insideBottom', offset: -12, fill: COLORS.axis, fontSize: 12 }}
-          {...axisProps}
-        />
+        <XAxis {...xAxis} />
         <YAxis
-          allowDecimals={false}
+          domain={[0, y.max]}
+          ticks={y.ticks}
           width={48}
           label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 12 }}
           {...axisProps}

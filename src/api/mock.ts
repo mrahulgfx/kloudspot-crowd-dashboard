@@ -39,6 +39,9 @@ const delay = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 250))
 const FIRST = ['Alice', 'Brian', 'Catherine', 'David', 'Eva', 'Frank', 'Grace', 'Henry', 'Isabella', 'Jack', 'Katherine', 'Liam', 'Maya', 'Noah', 'Olivia', 'Priya', 'Rahul', 'Sara']
 const LAST = ['Johnson', 'Smith', 'Lee', 'Brown', 'White', 'Green', 'Taylor', 'Wilson', 'Martinez', 'Thompson', 'Anderson', 'Rao', 'Khan', 'Mehta']
 
+/** Starting point for the mock live feed, so it lines up with the chart. */
+export const mockLiveStart = () => occupancyAt(Math.floor(Date.now() / HOUR) * HOUR)
+
 export const mockApi = {
   footfall: (q: RangeQuery): Promise<FootfallResponse> => {
     const total = hourBuckets(q).reduce((s, t) => s + Math.round(occupancyAt(t) * 0.6), 0)

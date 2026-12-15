@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { io } from 'socket.io-client'
 import { config } from '../config'
+import { mockLiveStart } from '../api/mock'
 import { useAuth } from '../auth/AuthContext'
 import { useSite } from '../site/SiteContext'
 
@@ -86,7 +87,7 @@ function parseAlert(d: Raw): LiveAlert {
 
 /** A tiny event source with the same shape as the socket, for VITE_USE_MOCK. */
 function startMockFeed(siteId: string, zones: string[], onOcc: (d: Raw) => void, onAlert: (d: Raw) => void) {
-  let occ = 180
+  let occ = mockLiveStart()
   const id = window.setInterval(() => {
     const entry = Math.random() > 0.45
     occ = Math.max(0, occ + (entry ? 1 : -1) * Math.ceil(Math.random() * 3))
