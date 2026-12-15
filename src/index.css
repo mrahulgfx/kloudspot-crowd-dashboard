@@ -165,8 +165,9 @@ button {
   padding: 48px 10vw;
   background:
     linear-gradient(90deg, rgb(10 20 22 / 0.82), rgb(10 20 22 / 0.55)),
-    radial-gradient(1200px 600px at 20% 20%, #2c4f4c 0%, transparent 60%),
-    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 90px),
+    /* Office photo by Unsplash (Unsplash License), served from their CDN */
+    url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=70')
+      center / cover no-repeat,
     #1a2526;
 }
 
@@ -175,6 +176,20 @@ button {
   font-size: 34px;
   font-weight: 500;
   line-height: 1.25;
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: minmax(0, 400px);
+    justify-content: center;
+    align-content: center;
+    gap: 28px;
+    padding: 32px 20px;
+  }
+  .login-welcome {
+    font-size: 26px;
+    text-align: center;
+  }
 }
 
 .login-card {
