@@ -76,7 +76,7 @@ export function Layout() {
         className={cx(
           'sidebar-texture fixed inset-y-0 start-0 z-40 flex w-64 flex-col px-3 py-4 text-white shadow-xl shadow-black/10 transition-[transform,width] duration-200',
           'lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0',
-          drawerOpen ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full',
+          drawerOpen ? 'translate-x-0' : 'max-lg:-translate-x-full',
           collapsed ? 'lg:w-[76px]' : 'lg:w-64',
         )}
         aria-label={t('nav.sidebar')}

@@ -145,7 +145,7 @@ export function AlertsMenu() {
         inert={!open}
         className={cx(
           'fixed inset-y-0 end-0 z-50 flex w-[88vw] max-w-[360px] flex-col border-s border-slate-200 bg-white shadow-2xl shadow-slate-900/15 transition-transform duration-300 ease-out',
-          open ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full',
+          open ? 'translate-x-0' : 'translate-x-full',
         )}
       >
         <header className="flex items-center gap-2 border-b border-slate-100 px-5 py-4">

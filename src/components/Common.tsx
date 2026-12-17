@@ -139,7 +139,7 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
   return (
     <nav className="flex items-center gap-1" aria-label={t('page.label')}>
       <button type="button" className={cx(btn, 'text-slate-600 hover:bg-slate-100')} disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label={t('page.prev')}>
-        <CaretLeftIcon size={16} weight="bold" className="rtl:rotate-180" />
+        <CaretLeftIcon size={16} weight="bold" />
       </button>
       {items.map((p, i) =>
         p === 'gap' ? (
@@ -159,7 +159,7 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
         ),
       )}
       <button type="button" className={cx(btn, 'text-slate-600 hover:bg-slate-100')} disabled={page >= totalPages} onClick={() => onChange(page + 1)} aria-label={t('page.next')}>
-        <CaretRightIcon size={16} weight="bold" className="rtl:rotate-180" />
+        <CaretRightIcon size={16} weight="bold" />
       </button>
     </nav>
   )

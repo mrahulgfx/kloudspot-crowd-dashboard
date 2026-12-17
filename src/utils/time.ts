@@ -76,7 +76,8 @@ export function formatDwellLong(minutes: number) {
   const s = total % 60
   const mm = String(m).padStart(2, '0')
   const ss = String(s).padStart(2, '0')
-  return currentLang() === 'ar' ? `${mm} د ${ss} ث` : `${mm}min ${ss}sec`
+  // RLI … PDI keeps the Arabic units in reading order inside the left-to-right layout.
+  return currentLang() === 'ar' ? `\u2067${mm} د ${ss} ث\u2069` : `${mm}min ${ss}sec`
 }
 
 /** 20 -> "00:20" (hh:mm, table format from the design). */

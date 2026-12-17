@@ -59,7 +59,7 @@ export function LoginPage() {
     <div className="relative grid min-h-dvh overflow-hidden bg-slate-900">
       {/* The office photo from the Figma login frame, under a dark scrim. */}
       <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: BG }} aria-hidden />
-      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/55 to-slate-950/45 rtl:bg-gradient-to-l" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/55 to-slate-950/45" aria-hidden />
       <LanguageToggle onDark className="absolute top-4 end-4 z-10 sm:top-6 sm:end-6" />
 
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-10 sm:px-10 lg:grid-cols-[1fr_380px]">

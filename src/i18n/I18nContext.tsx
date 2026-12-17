@@ -32,7 +32,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setLang,
       t: (key, vars) => {
         const text = dict[key] ?? en[key]
-        return vars ? text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`)) : text
+        if (!vars) return text
+        const rtl = lang === 'ar'
+        // Arabic sentences with inserted English names or numbers are isolated (RLI … PDI, each value FSI … PDI)
+        // so they read right-to-left inside the left-to-right layout instead of coming out jumbled.
+        const filled = text.replace(/\{(\w+)\}/g, (_, k: string) => {
+          const v = String(vars[k] ?? `{${k}}`)
+          return rtl ? `\u2068${v}\u2069` : v
+        })
+        return rtl ? `\u2067${filled}\u2069` : filled
       },
     }
   }, [lang, setLang])

@@ -120,14 +120,14 @@ export function EntriesPage() {
                         </td>
                         <td className={TD}>
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <SignInIcon size={16} weight="regular" className="text-emerald-600 rtl:-scale-x-100" />
+                            <SignInIcon size={16} weight="regular" className="text-emerald-600" />
                             {formatTime(r.entryUtc, timeZone)}
                           </span>
                         </td>
                         <td className={TD}>
                           {r.exitUtc ? (
                             <span className="inline-flex items-center gap-1.5 tabular-nums">
-                              <SignOutIcon size={16} weight="regular" className="text-slate-500 rtl:-scale-x-100" />
+                              <SignOutIcon size={16} weight="regular" className="text-slate-500" />
                               {formatTime(r.exitUtc, timeZone)}
                             </span>
                           ) : (
