@@ -16,7 +16,7 @@ A single-page dashboard for live and historical crowd analytics, built for the K
 - **Live alerts.** The Socket.IO `alert` event drives a bell with an unread count and the Figma "Alerts" drawer: date and time, who entered or exited, zone and a severity badge, with new alerts highlighted. High-severity events also pop up as toasts. The connection status is shown in the drawer.
 - **Logout.** The sidebar's power button asks for confirmation, then returns to the login screen with a "You've been logged out" notice.
 - **English / Arabic.** The En | ع switch in the header translates the whole interface (IBM Plex Sans Arabic for Arabic text); the choice is remembered.
-- **Screenshots.** `docs/screenshots/` has every screen at desktop and phone size, including chart tooltips and Arabic, captured with Playwright.
+- **Screenshots.** `docs/screenshots/` has every screen at desktop and phone size, including chart tooltips and Arabic, captured with Playwright. They were taken in mock mode (hence the "Mock data" badge), since the test accounts can't start the backend simulation; the deployed app always calls the real APIs.
 - **Site picker** (from `/api/sites`) and a **day picker**. All time windows and labels use the **site's own timezone**, so Dubai Mall shows Dubai hours wherever the viewer is.
 - **Loading, empty and error states** on every block. Requests time out after 20 s and offer a Retry button.
 
