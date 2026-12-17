@@ -46,7 +46,10 @@
 @layer base {
   html {
     @apply bg-canvas text-ink antialiased;
-    font-size: 14px;
+  }
+  body {
+    font-size: 15px;
+    line-height: 1.5;
   }
   button:not(:disabled),
   [role='button']:not(:disabled) {

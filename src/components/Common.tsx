@@ -28,7 +28,7 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle?: stri
       <label className="relative inline-flex min-w-44 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium shadow-xs transition hover:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/40">
         <CalendarBlankIcon size={18} weight="duotone" className="text-brand-600" />
         <span className="flex-1">{label}</span>
-        <CaretDownIcon size={14} className="text-slate-400" />
+        <CaretDownIcon size={14} className="text-slate-500" />
         <input
           type="date"
           aria-label="Select day"
@@ -76,7 +76,7 @@ export function Card({ title, icon: IconCmp, aside, children, className }: CardP
 /** "10% More than yesterday", as a coloured pill. */
 export function Trend({ current, previous, label = 'yesterday' }: { current?: number | null; previous?: number | null; label?: string }) {
   const neutral = (text: string) => (
-    <p className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+    <p className="inline-flex items-center gap-1.5 text-[13px] text-slate-500">
       <MinusIcon size={14} />
       {text}
     </p>
@@ -88,7 +88,7 @@ export function Trend({ current, previous, label = 'yesterday' }: { current?: nu
   const up = pct > 0
   const TrendIcon = up ? TrendUpIcon : TrendDownIcon
   return (
-    <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+    <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-slate-600">
       <span
         className={cx(
           'inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold',
@@ -140,7 +140,7 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
       </button>
       {items.map((p, i) =>
         p === 'gap' ? (
-          <span key={`gap-${i}`} className="px-1 text-slate-400">
+          <span key={`gap-${i}`} className="px-1 text-slate-500">
             …
           </span>
         ) : (

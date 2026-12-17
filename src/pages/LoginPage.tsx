@@ -10,7 +10,7 @@ import { Logo } from '../components/Icons'
 const BG = "url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=70')"
 
 const inputClass =
-  'w-full rounded-lg border bg-white px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-300 hover:border-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15'
+  'w-full rounded-lg border bg-white px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15'
 
 export function LoginPage() {
   const { session, login } = useAuth()

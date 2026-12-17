@@ -27,7 +27,7 @@ function navClass(collapsed: boolean) {
     cx(
       'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
       collapsed && 'lg:justify-center lg:px-0',
-      isActive ? 'bg-white/15 text-white shadow-inner' : 'text-brand-100/80 hover:bg-white/8 hover:text-white',
+      isActive ? 'bg-white/15 text-white shadow-inner' : 'text-brand-50/90 hover:bg-white/8 hover:text-white',
     )
 }
 
@@ -119,7 +119,7 @@ export function Layout() {
             onClick={() => setConfirmLogout(true)}
             title={collapsed ? 'Logout' : undefined}
             className={cx(
-              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-100/80 transition hover:bg-white/8 hover:text-white',
+              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-50/90 transition hover:bg-white/8 hover:text-white',
               collapsed && 'lg:justify-center lg:px-0',
             )}
           >
@@ -159,7 +159,7 @@ export function Layout() {
                 </option>
               ))}
             </select>
-            <CaretDownIcon size={14} className="pointer-events-none absolute right-3 text-slate-400" />
+            <CaretDownIcon size={14} className="pointer-events-none absolute right-3 text-slate-500" />
           </label>
 
           {config.useMock && (

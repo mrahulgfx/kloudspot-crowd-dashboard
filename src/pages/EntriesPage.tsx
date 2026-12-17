@@ -16,7 +16,7 @@ function genderOf(r: EntryRecord): 'Male' | 'Female' | null {
 }
 
 function GenderBadge({ gender }: { gender: 'Male' | 'Female' | null }) {
-  if (!gender) return <span className="text-slate-400">--</span>
+  if (!gender) return <span className="text-slate-500">--</span>
   const male = gender === 'Male'
   const G = male ? GenderMaleIcon : GenderFemaleIcon
   return (
@@ -124,7 +124,7 @@ export function EntriesPage() {
                         <td className={TD}>
                           {r.exitUtc ? (
                             <span className="inline-flex items-center gap-1.5 tabular-nums">
-                              <SignOutIcon size={16} weight="duotone" className="text-slate-400" />
+                              <SignOutIcon size={16} weight="duotone" className="text-slate-500" />
                               {formatTime(r.exitUtc, timeZone)}
                             </span>
                           ) : (
@@ -134,7 +134,7 @@ export function EntriesPage() {
                             </span>
                           )}
                         </td>
-                        <td className={`${TD} tabular-nums`}>{r.dwellMinutes != null ? formatDwellShort(r.dwellMinutes) : <span className="text-slate-400">--</span>}</td>
+                        <td className={`${TD} tabular-nums`}>{r.dwellMinutes != null ? formatDwellShort(r.dwellMinutes) : <span className="text-slate-500">--</span>}</td>
                       </tr>
                     ))}
               </tbody>

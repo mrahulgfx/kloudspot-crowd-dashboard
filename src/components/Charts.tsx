@@ -19,13 +19,13 @@ const COLORS = {
   occupancy: '#4f9a94',
   male: '#4f9a94',
   female: '#a9dcd6',
-  grid: '#eef1f2',
-  axis: '#6b7678',
+  grid: '#e6ecee',
+  axis: '#475569',
   live: '#c0392b',
 }
 
 const axisProps = {
-  tick: { fill: COLORS.axis, fontSize: 12 },
+  tick: { fill: COLORS.axis, fontSize: 13 },
   tickLine: false,
   axisLine: { stroke: COLORS.grid },
 } as const
@@ -33,7 +33,7 @@ const axisProps = {
 function EmptyChart({ message }: { message: string }) {
   return (
     <div className="grid min-h-52 place-content-center justify-items-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
-      <span className="grid size-11 place-items-center rounded-xl bg-white text-slate-400 shadow-xs ring-1 ring-slate-200">
+      <span className="grid size-11 place-items-center rounded-xl bg-white text-slate-500 shadow-xs ring-1 ring-slate-200">
         <ChartBarIcon size={22} weight="duotone" />
       </span>
       <p className="text-sm text-slate-500">{message}</p>
@@ -103,7 +103,7 @@ function timeAxisProps(domain: TimeDomain, firstPoint: number, timeZone: string)
     domain: [lo, domain.to],
     ticks: hourTicks(domain, 2),
     tickFormatter: (t: number) => formatHour(t, timeZone),
-    label: { value: 'Time', position: 'insideBottom' as const, offset: -12, fill: COLORS.axis, fontSize: 12 },
+    label: { value: 'Time', position: 'insideBottom' as const, offset: -12, fill: COLORS.axis, fontSize: 13, fontWeight: 500 },
     allowDataOverflow: true,
     ...axisProps,
   }
@@ -116,7 +116,7 @@ function LiveTag({ viewBox }: { viewBox?: { x?: number; y?: number } }) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <rect x={-8} y={-22} width={16} height={34} rx={3} fill={COLORS.live} />
-      <text x={0} y={-5} fill="#fff" fontSize={8} fontWeight={700} textAnchor="middle" dominantBaseline="middle" transform="rotate(-90 0 -5)">
+      <text x={0} y={-5} fill="#fff" fontSize={9} fontWeight={700} textAnchor="middle" dominantBaseline="middle" transform="rotate(-90 0 -5)">
         LIVE
       </text>
     </g>
@@ -151,7 +151,7 @@ export function OccupancyChart({ buckets, timeZone, domain, liveAt }: OccupancyC
           domain={[0, y.max]}
           ticks={y.ticks}
           width={48}
-          label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 12 }}
+          label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 13, fontWeight: 500 }}
           {...axisProps}
         />
         <Tooltip
@@ -191,7 +191,7 @@ export function DemographicsTimeline({ buckets, timeZone, domain }: { buckets: D
           domain={[0, y.max]}
           ticks={y.ticks}
           width={48}
-          label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 12 }}
+          label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 13, fontWeight: 500 }}
           {...axisProps}
         />
         <Tooltip labelFormatter={(t) => formatHour(Number(t), timeZone)} />
@@ -226,7 +226,7 @@ export function DemographicsDonut({ male, female }: { male: number; female: numb
         <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
           <small className="text-xs text-slate-500">Total Crowd</small>
           <strong className="text-xl font-semibold">100%</strong>
-          <small className="text-[11px] text-slate-400">{total.toLocaleString()} visitors</small>
+          <small className="text-xs text-slate-500">{total.toLocaleString()} visitors</small>
         </div>
       </div>
       <ul className="grid gap-2.5">
@@ -243,7 +243,7 @@ export function DemographicsDonut({ male, female }: { male: number; female: numb
                 <span className="text-slate-600">{label}</span>
                 <span>
                   <strong className="font-semibold">{pct}%</strong>
-                  <span className="ml-1.5 text-xs text-slate-400">{count.toLocaleString()}</span>
+                  <span className="ml-1.5 text-xs text-slate-500">{count.toLocaleString()}</span>
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">

@@ -54,7 +54,7 @@ function AlertCard({ alert, timeZone, highlight }: { alert: LiveAlert; timeZone:
           <MapPinIcon size={14} weight="duotone" className="shrink-0" />
           <span className="truncate">{alert.zoneName}</span>
         </span>
-        <span className={cx('shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold capitalize shadow-xs', BADGE[alert.severity] ?? BADGE.low)}>
+        <span className={cx('shrink-0 rounded px-2 py-0.5 text-xs font-semibold capitalize shadow-xs', BADGE[alert.severity] ?? BADGE.low)}>
           {alert.severity}
         </span>
       </div>
@@ -111,7 +111,7 @@ export function AlertsMenu() {
       >
         <Bell size={22} weight="duotone" className={cx(unread > 0 && 'origin-top animate-[ring_1.2s_ease-in-out_2]')} />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[11px] leading-5 font-bold text-white ring-2 ring-white">
+          <span className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-xs leading-5 font-bold text-white ring-2 ring-white">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -141,7 +141,7 @@ export function AlertsMenu() {
       >
         <header className="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
           <h2 className="text-lg font-semibold">Alerts</h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
             <span className={cx('size-1.5 rounded-full', conn.dot)} aria-hidden />
             {conn.label}
           </span>
@@ -218,7 +218,7 @@ export function AlertToasts() {
           </div>
           <button
             type="button"
-            className="grid size-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="grid size-7 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Dismiss"
             onClick={() => setDismissed((s) => new Set(s).add(a.id))}
           >

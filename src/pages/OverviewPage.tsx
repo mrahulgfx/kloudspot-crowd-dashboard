@@ -36,7 +36,7 @@ function StatBlock({ label, icon: StatIcon, tone, live, loading, value, trend }:
         <h3 className="flex items-center gap-2 text-sm font-medium text-slate-600">
           {label}
           {live && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-red-600 uppercase ring-1 ring-red-100">
+            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-1.5 py-0.5 text-xs font-bold tracking-wide text-red-600 uppercase ring-1 ring-red-100">
               <span className="relative flex size-1.5">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75" />
                 <span className="relative inline-flex size-1.5 rounded-full bg-red-500" />
