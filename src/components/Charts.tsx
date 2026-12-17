@@ -13,7 +13,7 @@ import {
 } from 'recharts'
 import type { DemographicsBucket, OccupancyBucket } from '../api/types'
 import { formatHour } from '../utils/time'
-import { FemaleIcon, MaleIcon } from './Icons'
+import { ChartBarIcon, GenderFemaleIcon, GenderMaleIcon } from '@phosphor-icons/react'
 
 const COLORS = {
   occupancy: '#4f9a94',
@@ -31,15 +31,22 @@ const axisProps = {
 } as const
 
 function EmptyChart({ message }: { message: string }) {
-  return <div className="chart-empty">{message}</div>
+  return (
+    <div className="grid min-h-52 place-content-center justify-items-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
+      <span className="grid size-11 place-items-center rounded-xl bg-white text-slate-400 shadow-xs ring-1 ring-slate-200">
+        <ChartBarIcon size={22} weight="duotone" />
+      </span>
+      <p className="text-sm text-slate-500">{message}</p>
+    </div>
+  )
 }
 
 function Legend({ items }: { items: { label: string; color: string }[] }) {
   return (
-    <div className="legend">
+    <div className="flex flex-wrap gap-2">
       {items.map((i) => (
-        <span key={i.label}>
-          <i style={{ background: i.color }} />
+        <span key={i.label} className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200/70">
+          <i className="size-2 rounded-full" style={{ background: i.color }} />
           {i.label}
         </span>
       ))}
@@ -204,11 +211,11 @@ export function DemographicsDonut({ male, female }: { male: number; female: numb
     { name: 'Female', value: female, color: COLORS.female },
   ]
   return (
-    <div className="donut">
-      <div className="donut-chart">
-        <ResponsiveContainer width="100%" height={180}>
+    <div className="grid gap-5">
+      <div className="relative">
+        <ResponsiveContainer width="100%" height={200}>
           <PieChart>
-            <Pie data={data} dataKey="value" innerRadius={58} outerRadius={80} paddingAngle={3} cornerRadius={6} startAngle={90} endAngle={-270} isAnimationActive={false} stroke="none">
+            <Pie data={data} dataKey="value" innerRadius={64} outerRadius={88} paddingAngle={3} cornerRadius={6} startAngle={90} endAngle={-270} isAnimationActive={false} stroke="none">
               {data.map((d) => (
                 <Cell key={d.name} fill={d.color} />
               ))}
@@ -216,20 +223,35 @@ export function DemographicsDonut({ male, female }: { male: number; female: numb
             <Tooltip formatter={(v, n) => [`${v} (${Math.round((Number(v) / total) * 100)}%)`, n]} />
           </PieChart>
         </ResponsiveContainer>
-        <div className="donut-center">
-          <small>Total Crowd</small>
-          <strong>100%</strong>
+        <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
+          <small className="text-xs text-slate-500">Total Crowd</small>
+          <strong className="text-xl font-semibold">100%</strong>
+          <small className="text-[11px] text-slate-400">{total.toLocaleString()} visitors</small>
         </div>
       </div>
-      <ul className="donut-legend">
-        <li>
-          <MaleIcon style={{ color: COLORS.male }} />
-          <strong>{malePct}%</strong> Males
-        </li>
-        <li>
-          <FemaleIcon style={{ color: COLORS.female }} />
-          <strong>{100 - malePct}%</strong> Females
-        </li>
+      <ul className="grid gap-2.5">
+        {[
+          { label: 'Males', pct: malePct, count: male, Icon: GenderMaleIcon, chip: 'bg-brand-50 text-brand-600', bar: COLORS.male },
+          { label: 'Females', pct: 100 - malePct, count: female, Icon: GenderFemaleIcon, chip: 'bg-brand-100/60 text-brand-500', bar: COLORS.female },
+        ].map(({ label, pct, count, Icon: G, chip, bar }) => (
+          <li key={label} className="flex items-center gap-3">
+            <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${chip}`}>
+              <G size={20} weight="bold" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="text-slate-600">{label}</span>
+                <span>
+                  <strong className="font-semibold">{pct}%</strong>
+                  <span className="ml-1.5 text-xs text-slate-400">{count.toLocaleString()}</span>
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full" style={{ width: `${pct}%`, background: bar }} />
+              </div>
+            </div>
+          </li>
+        ))}
       </ul>
     </div>
   )

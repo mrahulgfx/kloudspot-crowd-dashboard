@@ -19,7 +19,7 @@ A single-page dashboard for live and historical crowd analytics, built for the K
 
 ## Tech stack
 
-React 19, TypeScript, Vite, React Router, Recharts, socket.io-client. Plain CSS with variables, no UI kit.
+React 19, TypeScript, Vite, React Router, Recharts, socket.io-client. Tailwind CSS v4 (brand palette in `@theme`), Phosphor Icons (duotone), no UI kit. Responsive down to phones, with a slide-out menu below 1024px.
 
 ## Getting started
 

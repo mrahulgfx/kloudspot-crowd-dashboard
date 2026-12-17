@@ -1,10 +1,12 @@
-import { Suspense, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { CaretDownIcon, HouseIcon, ListIcon, MapPinIcon, SidebarSimpleIcon, SignOutIcon, UsersThreeIcon, XIcon, type Icon } from '@phosphor-icons/react'
+import { Suspense, useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { config } from '../config'
 import { useSite } from '../site/SiteContext'
 import { AlertsMenu, AlertToasts } from './AlertsMenu'
-import { EntriesIcon, HomeIcon, Logo, LogoutIcon, MenuIcon, PinIcon } from './Icons'
+import { cx } from '../utils/cx'
+import { Logo } from './Icons'
 
 function initials(email: string) {
   const name = email.split('@')[0].replace(/[^a-z0-9]+/gi, ' ').trim()
@@ -12,49 +14,131 @@ function initials(email: string) {
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? parts[0]?.[1] ?? '')).toUpperCase() || 'U'
 }
 
+const NAV: { to: string; label: string; icon: Icon; end?: boolean }[] = [
+  { to: '/', label: 'Overview', icon: HouseIcon, end: true },
+  { to: '/entries', label: 'Crowd Entries', icon: UsersThreeIcon },
+]
+
+function navClass(collapsed: boolean) {
+  return ({ isActive }: { isActive: boolean }) =>
+    cx(
+      'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+      collapsed && 'lg:justify-center lg:px-0',
+      isActive ? 'bg-white/15 text-white shadow-inner' : 'text-brand-100/80 hover:bg-white/8 hover:text-white',
+    )
+}
+
 export function Layout() {
   const { session, logout } = useAuth()
   const { sites, site, selectSite, loading, error, reload } = useSite()
   const [collapsed, setCollapsed] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const location = useLocation()
+
+  // Close the mobile drawer after navigating.
+  const [lastPath, setLastPath] = useState(location.pathname)
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname)
+    setDrawerOpen(false)
+  }
+
+  useEffect(() => {
+    if (!drawerOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [drawerOpen])
 
   return (
-    <div className={`shell${collapsed ? ' collapsed' : ''}`}>
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <Logo />
+    <div className="min-h-dvh lg:flex">
+      {/* Backdrop for the mobile drawer */}
+      <div
+        className={cx('fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm transition-opacity lg:hidden', drawerOpen ? 'opacity-100' : 'pointer-events-none opacity-0')}
+        onClick={() => setDrawerOpen(false)}
+        aria-hidden
+      />
+
+      <aside
+        className={cx(
+          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-gradient-to-b from-brand-900 via-brand-800 to-brand-950 px-3 py-4 text-white transition-[transform,width] duration-200',
+          'lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0',
+          drawerOpen ? 'translate-x-0' : '-translate-x-full',
+          collapsed ? 'lg:w-[76px]' : 'lg:w-64',
+        )}
+        aria-label="Sidebar"
+      >
+        <div className={cx('mb-6 flex items-center justify-between px-2', collapsed && 'lg:justify-center lg:px-0')}>
+          <span className={cx(collapsed && 'lg:hidden')}>
+            <Logo />
+          </span>
           <button
             type="button"
-            className="icon-btn on-dark"
+            className="hidden size-9 place-items-center rounded-lg text-brand-100 hover:bg-white/10 hover:text-white lg:grid"
             aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
             onClick={() => setCollapsed((c) => !c)}
           >
-            <MenuIcon />
+            <SidebarSimpleIcon size={20} weight="duotone" />
+          </button>
+          <button
+            type="button"
+            className="grid size-9 place-items-center rounded-lg text-brand-100 hover:bg-white/10 lg:hidden"
+            aria-label="Close menu"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <XIcon size={20} weight="bold" />
           </button>
         </div>
-        <nav className="sidebar-nav" aria-label="Main">
-          <NavLink to="/" end className="nav-item">
-            <HomeIcon />
-            <span>Overview</span>
-          </NavLink>
-          <NavLink to="/entries" className="nav-item">
-            <EntriesIcon />
-            <span>Crowd Entries</span>
-          </NavLink>
+
+        <p className={cx('mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-200/60', collapsed && 'lg:hidden')}>Menu</p>
+        <nav className="grid gap-1" aria-label="Main">
+          {NAV.map(({ to, label, icon: NavIcon, end }) => (
+            <NavLink key={to} to={to} end={end} className={navClass(collapsed)} title={collapsed ? label : undefined}>
+              {({ isActive }) => (
+                <>
+                  {isActive && <span className="absolute -left-3 inset-y-2 w-1 rounded-r-full bg-white" aria-hidden />}
+                  <NavIcon size={22} weight={isActive ? 'fill' : 'duotone'} className="shrink-0" />
+                  <span className={cx(collapsed && 'lg:hidden')}>{label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
         </nav>
-        <button type="button" className="nav-item logout" onClick={logout}>
-          <LogoutIcon />
-          <span>Logout</span>
-        </button>
+
+        <div className="mt-auto border-t border-white/10 pt-3">
+          <button
+            type="button"
+            onClick={logout}
+            title={collapsed ? 'Logout' : undefined}
+            className={cx(
+              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-100/80 transition hover:bg-white/8 hover:text-white',
+              collapsed && 'lg:justify-center lg:px-0',
+            )}
+          >
+            <SignOutIcon size={22} weight="duotone" className="shrink-0" />
+            <span className={cx(collapsed && 'lg:hidden')}>Logout</span>
+          </button>
+        </div>
       </aside>
 
-      <div className="main">
-        <header className="topbar">
-          <span className="topbar-title">Crowd Solutions</span>
-          <span className="divider" aria-hidden />
-          <label className="site-select">
-            <PinIcon width={16} height={16} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+          <button
+            type="button"
+            className="grid size-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
+            aria-label="Open menu"
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen(true)}
+          >
+            <ListIcon size={22} weight="bold" />
+          </button>
+          <span className="hidden text-base font-semibold sm:inline">Crowd Solutions</span>
+          <span className="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden />
+
+          <label className="relative flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-3 text-sm shadow-xs transition hover:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/40">
+            <MapPinIcon size={18} weight="duotone" className="shrink-0 text-brand-600" />
             <span className="sr-only">Site</span>
             <select
+              className="min-w-0 max-w-44 appearance-none truncate bg-transparent py-0.5 font-medium outline-none sm:max-w-60"
               value={site?.siteId ?? ''}
               onChange={(e) => selectSite(e.target.value)}
               disabled={loading || !sites.length}
@@ -66,21 +150,31 @@ export function Layout() {
                 </option>
               ))}
             </select>
+            <CaretDownIcon size={14} className="pointer-events-none absolute right-3 text-slate-400" />
           </label>
-          {config.useMock && <span className="mock-pill" title="VITE_USE_MOCK=true">Mock data</span>}
-          <div className="topbar-right">
+
+          {config.useMock && (
+            <span className="hidden rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 md:inline" title="VITE_USE_MOCK=true">
+              Mock data
+            </span>
+          )}
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <AlertsMenu />
-            <span className="avatar" title={session?.email}>
+            <span
+              className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-semibold text-white ring-2 ring-white shadow-sm"
+              title={session?.email}
+            >
               {initials(session?.email ?? '')}
             </span>
           </div>
         </header>
 
-        <main className="content">
+        <main className="mx-auto grid w-full max-w-[1400px] content-start gap-5 p-4 sm:p-6">
           {error ? (
-            <div className="error-state">
+            <div className="grid justify-items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-800">
               <p>Couldn't load sites: {error}</p>
-              <button type="button" className="btn" onClick={reload}>
+              <button type="button" className="rounded-lg bg-white px-4 py-2 font-medium ring-1 ring-rose-200 hover:bg-rose-100" onClick={reload}>
                 Try again
               </button>
             </div>
