@@ -86,6 +86,8 @@ function parseAlert(d: Raw): LiveAlert {
 }
 
 /** A tiny event source with the same shape as the socket, for VITE_USE_MOCK. */
+const MOCK_NAMES = ['Ahmad', 'Mathew', 'Rony', 'Priya', 'Sara', 'Liam', 'Maya', 'Noah']
+
 function startMockFeed(siteId: string, zones: string[], onOcc: (d: Raw) => void, onAlert: (d: Raw) => void) {
   let occ = mockLiveStart()
   const id = window.setInterval(() => {
@@ -94,7 +96,8 @@ function startMockFeed(siteId: string, zones: string[], onOcc: (d: Raw) => void,
     onOcc({ siteId, siteOccupancy: occ })
     const r = Math.random()
     const sev = r > 0.85 ? 'high' : r > 0.55 ? 'medium' : 'low'
-    onAlert({ siteId, action: entry ? 'entry' : 'exit', zoneName: zones[Math.floor(Math.random() * zones.length)] ?? 'Main Zone', severity: sev })
+    const personName = MOCK_NAMES[Math.floor(Math.random() * MOCK_NAMES.length)]
+    onAlert({ siteId, action: entry ? 'entry' : 'exit', personName, zoneName: zones[Math.floor(Math.random() * zones.length)] ?? 'Main Zone', severity: sev })
   }, 4000)
   return () => window.clearInterval(id)
 }

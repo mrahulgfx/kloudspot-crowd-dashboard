@@ -13,7 +13,8 @@ A single-page dashboard for live and historical crowd analytics, built for the K
   - An hourly occupancy chart. For today it extends with the live reading and shows a **LIVE** marker.
   - Demographics: a male/female donut and an hourly male vs female timeline.
 - **Crowd entries.** A paginated entry/exit table (name, sex, entry, exit, dwell time) from `/api/analytics/entry-exit`.
-- **Live alerts.** The Socket.IO `alert` event drives a bell with an unread count, a panel showing action, zone, severity and time, and toasts for high-severity events. The connection status is shown in the panel.
+- **Live alerts.** The Socket.IO `alert` event drives a bell with an unread count and the Figma "Alerts" drawer: date and time, who entered or exited, zone and a severity badge, with new alerts highlighted. High-severity events also pop up as toasts. The connection status is shown in the drawer.
+- **Logout.** The sidebar's power button asks for confirmation, then returns to the login screen with a "You've been logged out" notice.
 - **Site picker** (from `/api/sites`) and a **day picker**. All time windows and labels use the **site's own timezone**, so Dubai Mall shows Dubai hours wherever the viewer is.
 - **Loading, empty and error states** on every block. Requests time out after 20 s and offer a Retry button.
 

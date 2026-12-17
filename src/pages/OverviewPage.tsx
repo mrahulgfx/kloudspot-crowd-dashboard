@@ -21,7 +21,7 @@ function average(buckets: OccupancyBucket[] | undefined) {
 }
 
 
-function StatCard({ label, icon: StatIcon, tone, live, loading, value, trend }: {
+function StatBlock({ label, icon: StatIcon, tone, live, loading, value, trend }: {
   label: string
   icon: Icon
   tone: string
@@ -31,31 +31,31 @@ function StatCard({ label, icon: StatIcon, tone, live, loading, value, trend }: 
   trend: ReactNode
 }) {
   return (
-    <section className="relative min-w-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="flex items-center gap-2 text-sm font-medium text-slate-500">
-            {label}
-            {live && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-rose-600 uppercase">
-                <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-rose-400 opacity-75" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-rose-500" />
-                </span>
-                Live
+    <div className="flex min-w-0 items-start justify-between gap-3 p-5">
+      <div className="min-w-0">
+        <h3 className="flex items-center gap-2 text-sm font-medium text-slate-600">
+          {label}
+          {live && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-red-600 uppercase ring-1 ring-red-100">
+              <span className="relative flex size-1.5">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-red-500" />
               </span>
-            )}
-          </h3>
-          <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{loading ? <Skeleton height={36} width={110} /> : value}</div>
-        </div>
-        <span className={cx('grid size-12 shrink-0 place-items-center rounded-2xl', tone)}>
-          <StatIcon size={26} weight="duotone" />
-        </span>
+              Live
+            </span>
+          )}
+        </h3>
+        <div className="mt-2 text-[28px] leading-9 font-semibold tracking-tight tabular-nums">{loading ? <Skeleton height={36} width={110} /> : value}</div>
+        <div className="mt-2.5">{trend}</div>
       </div>
-      <div className="mt-3">{trend}</div>
-    </section>
+      <span className={cx('grid size-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset', tone)}>
+        <StatIcon size={24} weight="duotone" />
+      </span>
+    </div>
   )
 }
+
+const CARD = 'min-w-0 rounded-2xl border border-slate-200/70 bg-white shadow-sm'
 
 export function OverviewPage() {
   const { site, activeDateKey } = useSite()
@@ -136,37 +136,42 @@ export function OverviewPage() {
     <>
       <PageHeader title="Overview" subtitle={`Crowd activity at ${site.name}`} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard
-          label={range.isToday ? 'Live Occupancy' : 'Average Occupancy'}
-          icon={UsersIcon}
-          tone="bg-brand-50 text-brand-600"
-          live={range.isToday}
-          loading={occupancy.loading && occValue == null}
-          value={occValue == null ? '--' : Math.round(occValue).toLocaleString()}
-          trend={<Trend current={occValue} previous={occPrev} />}
-        />
-        <StatCard
-          label={range.isToday ? "Today's Footfall" : 'Footfall'}
-          icon={FootprintsIcon}
-          tone="bg-sky-50 text-sky-600"
-          loading={summaryLoading}
-          value={s ? s.footfall.footfall.toLocaleString() : '--'}
-          trend={<Trend current={s?.footfall.footfall} previous={s?.footfallPrev.footfall} />}
-        />
-        <StatCard
-          label="Avg Dwell Time"
-          icon={TimerIcon}
-          tone="bg-violet-50 text-violet-600"
-          loading={summaryLoading}
-          value={hasDwell ? formatDwellLong(s.dwell.avgDwellMinutes) : '--'}
-          trend={
-            <Trend
-              current={hasDwell ? s.dwell.avgDwellMinutes : null}
-              previous={s && s.dwellPrev.dwellRecords > 0 ? s.dwellPrev.avgDwellMinutes : null}
-            />
-          }
-        />
+      <h2 className="-mb-1 text-lg font-semibold tracking-tight">Occupancy</h2>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className={cx(CARD, 'grid divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:col-span-2')}>
+          <StatBlock
+            label={range.isToday ? 'Live Occupancy' : 'Average Occupancy'}
+            icon={UsersIcon}
+            tone="bg-brand-50 text-brand-600 ring-brand-100"
+            live={range.isToday}
+            loading={occupancy.loading && occValue == null}
+            value={occValue == null ? '--' : Math.round(occValue).toLocaleString()}
+            trend={<Trend current={occValue} previous={occPrev} />}
+          />
+          <StatBlock
+            label={range.isToday ? "Today's Footfall" : 'Footfall'}
+            icon={FootprintsIcon}
+            tone="bg-sky-50 text-sky-600 ring-sky-100"
+            loading={summaryLoading}
+            value={s ? s.footfall.footfall.toLocaleString() : '--'}
+            trend={<Trend current={s?.footfall.footfall} previous={s?.footfallPrev.footfall} />}
+          />
+        </section>
+        <section className={CARD}>
+          <StatBlock
+            label="Avg Dwell Time"
+            icon={TimerIcon}
+            tone="bg-violet-50 text-violet-600 ring-violet-100"
+            loading={summaryLoading}
+            value={hasDwell ? formatDwellLong(s.dwell.avgDwellMinutes) : '--'}
+            trend={
+              <Trend
+                current={hasDwell ? s.dwell.avgDwellMinutes : null}
+                previous={s && s.dwellPrev.dwellRecords > 0 ? s.dwellPrev.avgDwellMinutes : null}
+              />
+            }
+          />
+        </section>
       </div>
       {summary.error && <InlineError message={summary.error} onRetry={summary.retry} />}
 
@@ -185,7 +190,7 @@ export function OverviewPage() {
         )}
       </Card>
 
-      <h2 className="mt-2 text-lg font-semibold tracking-tight">Demographics</h2>
+      <h2 className="mt-2 -mb-1 text-lg font-semibold tracking-tight">Demographics</h2>
       <div className="grid gap-4 xl:grid-cols-[minmax(280px,1fr)_2.4fr]">
         <Card title="Chart of Demographics" icon={ChartPieSliceIcon}>
           {demographics.error ? (

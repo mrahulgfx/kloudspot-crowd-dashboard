@@ -1,12 +1,15 @@
-import { CaretDownIcon, HouseIcon, ListIcon, MapPinIcon, SidebarSimpleIcon, SignOutIcon, UsersThreeIcon, XIcon, type Icon } from '@phosphor-icons/react'
-import { Suspense, useEffect, useState } from 'react'
+import { CaretDownIcon, HouseIcon, ListIcon, MapPinIcon, PowerIcon, SidebarSimpleIcon, UsersThreeIcon, XIcon, type Icon } from '@phosphor-icons/react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { LOGGED_OUT_KEY } from '../auth/AuthContext'
 import { useAuth } from '../auth/AuthContext'
 import { config } from '../config'
 import { useSite } from '../site/SiteContext'
 import { AlertsMenu, AlertToasts } from './AlertsMenu'
 import { cx } from '../utils/cx'
 import { Logo } from './Icons'
+import { LanguageToggle } from './LanguageToggle'
+import { LogoutDialog } from './LogoutDialog'
 
 function initials(email: string) {
   const name = email.split('@')[0].replace(/[^a-z0-9]+/gi, ' ').trim()
@@ -34,6 +37,13 @@ export function Layout() {
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const cancelLogout = useCallback(() => setConfirmLogout(false), [])
+  const doLogout = useCallback(() => {
+    // The login screen reads this once to say "You've been logged out".
+    sessionStorage.setItem(LOGGED_OUT_KEY, '1')
+    logout()
+  }, [logout])
 
   // Close the mobile drawer after navigating.
   const [lastPath, setLastPath] = useState(location.pathname)
@@ -60,7 +70,7 @@ export function Layout() {
 
       <aside
         className={cx(
-          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-gradient-to-b from-brand-900 via-brand-800 to-brand-950 px-3 py-4 text-white transition-[transform,width] duration-200',
+          'sidebar-texture fixed inset-y-0 left-0 z-40 flex w-64 flex-col px-3 py-4 text-white shadow-xl shadow-black/10 transition-[transform,width] duration-200',
           'lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0',
           drawerOpen ? 'translate-x-0' : '-translate-x-full',
           collapsed ? 'lg:w-[76px]' : 'lg:w-64',
@@ -89,7 +99,6 @@ export function Layout() {
           </button>
         </div>
 
-        <p className={cx('mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-200/60', collapsed && 'lg:hidden')}>Menu</p>
         <nav className="grid gap-1" aria-label="Main">
           {NAV.map(({ to, label, icon: NavIcon, end }) => (
             <NavLink key={to} to={to} end={end} className={navClass(collapsed)} title={collapsed ? label : undefined}>
@@ -107,14 +116,14 @@ export function Layout() {
         <div className="mt-auto border-t border-white/10 pt-3">
           <button
             type="button"
-            onClick={logout}
+            onClick={() => setConfirmLogout(true)}
             title={collapsed ? 'Logout' : undefined}
             className={cx(
               'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-100/80 transition hover:bg-white/8 hover:text-white',
               collapsed && 'lg:justify-center lg:px-0',
             )}
           >
-            <SignOutIcon size={22} weight="duotone" className="shrink-0" />
+            <PowerIcon size={22} weight="duotone" className="shrink-0" />
             <span className={cx(collapsed && 'lg:hidden')}>Logout</span>
           </button>
         </div>
@@ -160,6 +169,7 @@ export function Layout() {
           )}
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <LanguageToggle />
             <AlertsMenu />
             <span
               className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-semibold text-white ring-2 ring-white shadow-sm"
@@ -186,6 +196,7 @@ export function Layout() {
         </main>
       </div>
       <AlertToasts />
+      <LogoutDialog open={confirmLogout} email={session?.email} onCancel={cancelLogout} onConfirm={doLogout} />
     </div>
   )
 }

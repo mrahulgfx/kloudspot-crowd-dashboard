@@ -4,6 +4,9 @@ import { login as loginRequest } from '../api/endpoints'
 
 const STORAGE_KEY = 'cms.session'
 
+/** sessionStorage flag set when the user logs out on purpose. */
+export const LOGGED_OUT_KEY = 'cms.loggedOut'
+
 interface Session {
   token: string
   email: string
