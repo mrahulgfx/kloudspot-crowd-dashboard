@@ -119,7 +119,8 @@ export function OverviewPage() {
 
   const gender = useMemo(() => {
     const b = demographics.data?.buckets ?? []
-    return { male: b.reduce((s, x) => s + x.male, 0), female: b.reduce((s, x) => s + x.female, 0) }
+    // The API's hourly buckets are averages, so the sums can be fractional; people are whole.
+    return { male: Math.round(b.reduce((s, x) => s + x.male, 0)), female: Math.round(b.reduce((s, x) => s + x.female, 0)) }
   }, [demographics.data])
 
   if (!site) {
