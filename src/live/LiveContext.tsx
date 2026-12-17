@@ -94,10 +94,13 @@ function startMockFeed(siteId: string, zones: string[], onOcc: (d: Raw) => void,
     const entry = Math.random() > 0.45
     occ = Math.max(0, occ + (entry ? 1 : -1) * Math.ceil(Math.random() * 3))
     onOcc({ siteId, siteOccupancy: occ })
+    const zoneName = zones[Math.floor(Math.random() * zones.length)] ?? 'Main Zone'
+    // Staging zones are named after their security level ("… HIGH Zone"); keep the badge consistent with it.
+    const named = /\b(high|medium|low)\b/i.exec(zoneName)?.[1]?.toLowerCase()
     const r = Math.random()
-    const sev = r > 0.85 ? 'high' : r > 0.55 ? 'medium' : 'low'
+    const sev = named ?? (r > 0.85 ? 'high' : r > 0.55 ? 'medium' : 'low')
     const personName = MOCK_NAMES[Math.floor(Math.random() * MOCK_NAMES.length)]
-    onAlert({ siteId, action: entry ? 'entry' : 'exit', personName, zoneName: zones[Math.floor(Math.random() * zones.length)] ?? 'Main Zone', severity: sev })
+    onAlert({ siteId, action: entry ? 'entry' : 'exit', personName, zoneName, severity: sev })
   }, 4000)
   return () => window.clearInterval(id)
 }

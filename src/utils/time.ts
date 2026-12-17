@@ -1,3 +1,5 @@
+import { currentLang, currentLocale } from '../i18n/locale'
+
 export const DAY_MS = 86_400_000
 
 /** Offset (ms) of `timeZone` from UTC at instant `utc`. */
@@ -53,7 +55,7 @@ export function previousDay(range: DayRange): { fromUtc: number; toUtc: number }
 }
 
 export function formatTime(utc: number, timeZone: string) {
-  return new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date(utc))
+  return new Intl.DateTimeFormat(currentLocale(), { timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date(utc))
 }
 
 export function formatHour(utc: number, timeZone: string) {
@@ -62,7 +64,7 @@ export function formatHour(utc: number, timeZone: string) {
 
 export function formatDateLabel(dateKey: string) {
   const [y, m, d] = dateKey.split('-').map(Number)
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(currentLang() === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(Date.UTC(y, m - 1, d)),
   )
 }
@@ -72,7 +74,9 @@ export function formatDwellLong(minutes: number) {
   const total = Math.round(minutes * 60)
   const m = Math.floor(total / 60)
   const s = total % 60
-  return `${String(m).padStart(2, '0')}min ${String(s).padStart(2, '0')}sec`
+  const mm = String(m).padStart(2, '0')
+  const ss = String(s).padStart(2, '0')
+  return currentLang() === 'ar' ? `${mm} د ${ss} ث` : `${mm}min ${ss}sec`
 }
 
 /** 20 -> "00:20" (hh:mm, table format from the design). */

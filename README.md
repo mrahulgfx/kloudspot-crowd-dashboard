@@ -15,12 +15,14 @@ A single-page dashboard for live and historical crowd analytics, built for the K
 - **Crowd entries.** A paginated entry/exit table (name, sex, entry, exit, dwell time) from `/api/analytics/entry-exit`.
 - **Live alerts.** The Socket.IO `alert` event drives a bell with an unread count and the Figma "Alerts" drawer: date and time, who entered or exited, zone and a severity badge, with new alerts highlighted. High-severity events also pop up as toasts. The connection status is shown in the drawer.
 - **Logout.** The sidebar's power button asks for confirmation, then returns to the login screen with a "You've been logged out" notice.
+- **English / Arabic.** The En | ع switch in the header translates the whole interface (IBM Plex Sans Arabic for Arabic text); the choice is remembered.
+- **Screenshots.** `docs/screenshots/` has every screen at desktop and phone size, including chart tooltips and Arabic, captured with Playwright.
 - **Site picker** (from `/api/sites`) and a **day picker**. All time windows and labels use the **site's own timezone**, so Dubai Mall shows Dubai hours wherever the viewer is.
 - **Loading, empty and error states** on every block. Requests time out after 20 s and offer a Retry button.
 
 ## Tech stack
 
-React 19, TypeScript, Vite, React Router, Recharts, socket.io-client. Tailwind CSS v4 (brand palette in `@theme`), Phosphor Icons (duotone), no UI kit. Responsive down to phones, with a slide-out menu below 1024px.
+React 19, TypeScript, Vite, React Router, Recharts, socket.io-client. Tailwind CSS v4 (brand palette in `@theme`), Phosphor Icons (outline), no UI kit. The official Kloudspot logo and the office photo from the Figma file. Responsive down to phones, with a slide-out menu below 1024px.
 
 ## Getting started
 

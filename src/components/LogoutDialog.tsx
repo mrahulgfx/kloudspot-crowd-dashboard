@@ -1,6 +1,7 @@
 import { CircleNotchIcon, PowerIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { cx } from '../utils/cx'
+import { useI18n } from '../i18n/I18nContext'
 
 interface Props {
   open: boolean
@@ -13,6 +14,7 @@ interface Props {
 export function LogoutDialog({ open, email, onCancel, onConfirm }: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null)
   const [leaving, setLeaving] = useState(false)
+  const { t } = useI18n()
 
   useEffect(() => {
     if (!open) return
@@ -42,23 +44,23 @@ export function LogoutDialog({ open, email, onCancel, onConfirm }: Props) {
         )}
       >
         <div className="relative grid place-items-center overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 py-7">
-          <div className="absolute -top-12 -right-10 size-40 rounded-full bg-white/10" aria-hidden />
-          <div className="absolute -bottom-16 -left-10 size-40 rounded-full bg-white/5" aria-hidden />
+          <div className="absolute -top-12 -end-10 size-40 rounded-full bg-white/10" aria-hidden />
+          <div className="absolute -bottom-16 -start-10 size-40 rounded-full bg-white/5" aria-hidden />
           <span className="relative grid size-16 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/30 backdrop-blur">
-            <PowerIcon size={32} weight="duotone" />
+            <PowerIcon size={32} weight="regular" />
           </span>
         </div>
         <div className="grid gap-1.5 px-6 pt-5 pb-6 text-center">
           <h2 id="logout-title" className="text-lg font-semibold">
-            Log out of Crowd Solutions?
+            {t('logout.title')}
           </h2>
           <p id="logout-desc" className="text-sm text-slate-500">
             {email ? (
               <>
-                You're signed in as <span className="font-medium text-slate-700">{email}</span>. You'll need to sign in again to see live data.
+                {t('logout.signedInAs')} <span className="font-medium text-slate-700" dir="ltr">{email}</span>. {t('logout.body')}
               </>
             ) : (
-              "You'll need to sign in again to see live data."
+              t('logout.body')
             )}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3">
@@ -69,7 +71,7 @@ export function LogoutDialog({ open, email, onCancel, onConfirm }: Props) {
               disabled={leaving}
               className="rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
             >
-              Cancel
+              {t('logout.cancel')}
             </button>
             <button
               type="button"
@@ -78,7 +80,7 @@ export function LogoutDialog({ open, email, onCancel, onConfirm }: Props) {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 disabled:cursor-progress"
             >
               {leaving ? <CircleNotchIcon size={16} weight="bold" className="animate-spin" /> : <PowerIcon size={16} weight="bold" />}
-              {leaving ? 'Logging out…' : 'Log out'}
+              {leaving ? t('logout.leaving') : t('logout.confirm')}
             </button>
           </div>
         </div>

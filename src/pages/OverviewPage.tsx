@@ -9,6 +9,7 @@ import { useLive } from '../live/LiveContext'
 import { useSite } from '../site/SiteContext'
 import { DAY_MS, dayRange, formatDwellLong, previousDay } from '../utils/time'
 import { useAsync } from '../utils/useAsync'
+import { useI18n } from '../i18n/I18nContext'
 
 /** Historical aggregates refresh slowly; live occupancy comes from the socket. */
 const REFRESH_MS = 5 * 60_000
@@ -30,6 +31,7 @@ function StatBlock({ label, icon: StatIcon, tone, live, loading, value, trend }:
   value: ReactNode
   trend: ReactNode
 }) {
+  const { t } = useI18n()
   return (
     <div className="flex min-w-0 items-start justify-between gap-3 p-5">
       <div className="min-w-0">
@@ -41,15 +43,15 @@ function StatBlock({ label, icon: StatIcon, tone, live, loading, value, trend }:
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75" />
                 <span className="relative inline-flex size-1.5 rounded-full bg-red-500" />
               </span>
-              Live
+              {t('overview.live')}
             </span>
           )}
         </h3>
         <div className="mt-2 text-[28px] leading-9 font-semibold tracking-tight tabular-nums">{loading ? <Skeleton height={36} width={110} /> : value}</div>
         <div className="mt-2.5">{trend}</div>
       </div>
-      <span className={cx('grid size-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset', tone)}>
-        <StatIcon size={24} weight="duotone" />
+      <span className={cx('shrink-0 pt-0.5', tone)}>
+        <StatIcon size={26} weight="regular" />
       </span>
     </div>
   )
@@ -60,6 +62,7 @@ const CARD = 'min-w-0 rounded-2xl border border-slate-200/70 bg-white shadow-sm'
 export function OverviewPage() {
   const { site, activeDateKey } = useSite()
   const { liveOccupancy, liveUpdatedAt } = useLive()
+  const { t } = useI18n()
   const [tick, setTick] = useState(0)
 
   const siteId = site?.siteId
@@ -122,7 +125,7 @@ export function OverviewPage() {
   if (!site) {
     return (
       <>
-        <PageHeader title="Overview" />
+        <PageHeader title={t('overview.title')} />
         <Skeleton height={120} />
       </>
     )
@@ -134,24 +137,24 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle={`Crowd activity at ${site.name}`} />
+      <PageHeader title={t('overview.title')} subtitle={t('overview.subtitle', { site: site.name })} />
 
-      <h2 className="-mb-1 text-lg font-semibold tracking-tight">Occupancy</h2>
+      <h2 className="-mb-1 text-lg font-semibold tracking-tight">{t('overview.occupancy')}</h2>
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className={cx(CARD, 'grid divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:col-span-2')}>
+        <section className={cx(CARD, 'grid divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:col-span-2')}>
           <StatBlock
-            label={range.isToday ? 'Live Occupancy' : 'Average Occupancy'}
+            label={range.isToday ? t('overview.liveOccupancy') : t('overview.avgOccupancy')}
             icon={UsersIcon}
-            tone="bg-brand-50 text-brand-600 ring-brand-100"
+            tone="text-brand-600"
             live={range.isToday}
             loading={occupancy.loading && occValue == null}
             value={occValue == null ? '--' : Math.round(occValue).toLocaleString()}
             trend={<Trend current={occValue} previous={occPrev} />}
           />
           <StatBlock
-            label={range.isToday ? "Today's Footfall" : 'Footfall'}
+            label={range.isToday ? t('overview.todayFootfall') : t('overview.footfall')}
             icon={FootprintsIcon}
-            tone="bg-sky-50 text-sky-600 ring-sky-100"
+            tone="text-brand-600"
             loading={summaryLoading}
             value={s ? s.footfall.footfall.toLocaleString() : '--'}
             trend={<Trend current={s?.footfall.footfall} previous={s?.footfallPrev.footfall} />}
@@ -159,9 +162,9 @@ export function OverviewPage() {
         </section>
         <section className={CARD}>
           <StatBlock
-            label="Avg Dwell Time"
+            label={t('overview.dwell')}
             icon={TimerIcon}
-            tone="bg-violet-50 text-violet-600 ring-violet-100"
+            tone="text-brand-600"
             loading={summaryLoading}
             value={hasDwell ? formatDwellLong(s.dwell.avgDwellMinutes) : '--'}
             trend={
@@ -175,7 +178,7 @@ export function OverviewPage() {
       </div>
       {summary.error && <InlineError message={summary.error} onRetry={summary.retry} />}
 
-      <Card title="Overall Occupancy" icon={ChartLineUpIcon} aside={<OccupancyLegend />}>
+      <Card title={t('overview.overall')} icon={ChartLineUpIcon} aside={<OccupancyLegend />}>
         {occupancy.error ? (
           <InlineError message={occupancy.error} onRetry={occupancy.retry} />
         ) : occupancy.loading && !buckets ? (
@@ -190,9 +193,9 @@ export function OverviewPage() {
         )}
       </Card>
 
-      <h2 className="mt-2 -mb-1 text-lg font-semibold tracking-tight">Demographics</h2>
+      <h2 className="mt-2 -mb-1 text-lg font-semibold tracking-tight">{t('overview.demographics')}</h2>
       <div className="grid gap-4 xl:grid-cols-[minmax(280px,1fr)_2.4fr]">
-        <Card title="Chart of Demographics" icon={ChartPieSliceIcon}>
+        <Card title={t('overview.demoChart')} icon={ChartPieSliceIcon}>
           {demographics.error ? (
             <InlineError message={demographics.error} onRetry={demographics.retry} />
           ) : demographics.loading && !demographics.data ? (
@@ -201,7 +204,7 @@ export function OverviewPage() {
             <DemographicsDonut male={gender.male} female={gender.female} />
           )}
         </Card>
-        <Card title="Demographics Analysis" icon={ChartLineUpIcon} aside={<GenderLegend />}>
+        <Card title={t('overview.demoAnalysis')} icon={ChartLineUpIcon} aside={<GenderLegend />}>
           {demographics.error ? (
             <InlineError message={demographics.error} onRetry={demographics.retry} />
           ) : demographics.loading && !demographics.data ? (

@@ -6,6 +6,7 @@ import { Layout } from './components/Layout'
 import { LiveProvider } from './live/LiveContext'
 import { LoginPage } from './pages/LoginPage'
 import { SiteProvider } from './site/SiteContext'
+import { I18nProvider } from './i18n/I18nContext'
 
 // Charts are the heaviest part of the bundle; keep them off the login screen.
 const OverviewPage = lazy(() => import('./pages/OverviewPage').then((m) => ({ default: m.OverviewPage })))
@@ -23,6 +24,7 @@ function ProtectedApp() {
 
 export default function App() {
   return (
+    <I18nProvider>
     <AuthProvider>
       <BrowserRouter>
         <Suspense fallback={null}>
@@ -39,5 +41,6 @@ export default function App() {
         </Suspense>
       </BrowserRouter>
     </AuthProvider>
+    </I18nProvider>
   )
 }

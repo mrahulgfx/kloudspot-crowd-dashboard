@@ -7,6 +7,7 @@ import { config } from '../config'
 import { useSite } from '../site/SiteContext'
 import { dayRange, formatDwellShort, formatTime } from '../utils/time'
 import { useAsync } from '../utils/useAsync'
+import { useI18n } from '../i18n/I18nContext'
 
 function genderOf(r: EntryRecord): 'Male' | 'Female' | null {
   const g = (r.gender ?? r.sex ?? '').toLowerCase()
@@ -16,13 +17,14 @@ function genderOf(r: EntryRecord): 'Male' | 'Female' | null {
 }
 
 function GenderBadge({ gender }: { gender: 'Male' | 'Female' | null }) {
+  const { t } = useI18n()
   if (!gender) return <span className="text-slate-500">--</span>
   const male = gender === 'Male'
   const G = male ? GenderMaleIcon : GenderFemaleIcon
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${male ? 'bg-sky-50 text-sky-700 ring-sky-200' : 'bg-pink-50 text-pink-700 ring-pink-200'}`}>
       <G size={13} weight="bold" />
-      {gender}
+      {male ? t('chart.male') : t('chart.female')}
     </span>
   )
 }
@@ -44,11 +46,12 @@ function Avatar({ name }: { name: string }) {
   )
 }
 
-const TH = 'px-5 py-3 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase'
+const TH = 'px-5 py-3 text-start text-xs font-semibold tracking-wide text-slate-500 uppercase'
 const TD = 'px-5 py-3.5 whitespace-nowrap'
 
 export function EntriesPage() {
   const { site, activeDateKey } = useSite()
+  const { t } = useI18n()
   const siteId = site?.siteId
   const timeZone = site?.timezone ?? 'UTC'
 
@@ -75,7 +78,7 @@ export function EntriesPage() {
 
   return (
     <>
-      <PageHeader title="Crowd Entries" subtitle={`Visitors at ${site?.name ?? 'this site'}`} />
+      <PageHeader title={t('entries.title')} subtitle={t('entries.subtitle', { site: site?.name ?? t('site.thisSite') })} />
       <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         {error ? (
           <div className="p-5">
@@ -86,11 +89,11 @@ export function EntriesPage() {
             <table className="w-full min-w-[640px] text-sm">
               <thead className="border-b border-slate-200 bg-slate-50/80">
                 <tr>
-                  <th scope="col" className={TH}>Name</th>
-                  <th scope="col" className={TH}>Sex</th>
-                  <th scope="col" className={TH}>Entry</th>
-                  <th scope="col" className={TH}>Exit</th>
-                  <th scope="col" className={TH}>Dwell Time</th>
+                  <th scope="col" className={TH}>{t('entries.name')}</th>
+                  <th scope="col" className={TH}>{t('entries.sex')}</th>
+                  <th scope="col" className={TH}>{t('entries.entry')}</th>
+                  <th scope="col" className={TH}>{t('entries.exit')}</th>
+                  <th scope="col" className={TH}>{t('entries.dwell')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -117,20 +120,20 @@ export function EntriesPage() {
                         </td>
                         <td className={TD}>
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <SignInIcon size={16} weight="duotone" className="text-emerald-600" />
+                            <SignInIcon size={16} weight="regular" className="text-emerald-600 rtl:-scale-x-100" />
                             {formatTime(r.entryUtc, timeZone)}
                           </span>
                         </td>
                         <td className={TD}>
                           {r.exitUtc ? (
                             <span className="inline-flex items-center gap-1.5 tabular-nums">
-                              <SignOutIcon size={16} weight="duotone" className="text-slate-500" />
+                              <SignOutIcon size={16} weight="regular" className="text-slate-500 rtl:-scale-x-100" />
                               {formatTime(r.exitUtc, timeZone)}
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
                               <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
-                              Inside
+                              {t('entries.inside')}
                             </span>
                           )}
                         </td>
@@ -141,11 +144,9 @@ export function EntriesPage() {
             </table>
             {!loading && data && rows.length === 0 && (
               <div className="grid justify-items-center gap-2 px-6 py-14 text-center">
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-                  <UsersThreeIcon size={24} weight="duotone" />
-                </span>
-                <p className="text-sm font-medium">No entries yet</p>
-                <p className="text-xs text-slate-500">No entries recorded for {site?.name ?? 'this site'} on this day.</p>
+                <UsersThreeIcon size={32} weight="regular" className="text-brand-600" />
+                <p className="text-sm font-medium">{t('entries.emptyTitle')}</p>
+                <p className="text-xs text-slate-500">{t('entries.emptyBody', { site: site?.name ?? t('site.thisSite') })}</p>
               </div>
             )}
           </div>
@@ -153,7 +154,7 @@ export function EntriesPage() {
         {data && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3">
             <span className="text-sm text-slate-500">
-              <strong className="font-semibold text-ink">{data.totalRecords.toLocaleString()}</strong> {data.totalRecords === 1 ? 'record' : 'records'}
+              <strong className="font-semibold text-ink">{data.totalRecords.toLocaleString()}</strong> {data.totalRecords === 1 ? t('entries.record') : t('entries.records')}
             </span>
             <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
           </div>

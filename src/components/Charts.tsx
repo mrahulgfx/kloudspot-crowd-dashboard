@@ -14,6 +14,8 @@ import {
 import type { DemographicsBucket, OccupancyBucket } from '../api/types'
 import { formatHour } from '../utils/time'
 import { ChartBarIcon, GenderFemaleIcon, GenderMaleIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { useI18n } from '../i18n/I18nContext'
 
 const COLORS = {
   occupancy: '#4f9a94',
@@ -33,9 +35,7 @@ const axisProps = {
 function EmptyChart({ message }: { message: string }) {
   return (
     <div className="grid min-h-52 place-content-center justify-items-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
-      <span className="grid size-11 place-items-center rounded-xl bg-white text-slate-500 shadow-xs ring-1 ring-slate-200">
-        <ChartBarIcon size={22} weight="duotone" />
-      </span>
+      <ChartBarIcon size={28} weight="regular" className="text-slate-400" />
       <p className="text-sm text-slate-500">{message}</p>
     </div>
   )
@@ -55,14 +55,16 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
 }
 
 export function OccupancyLegend() {
-  return <Legend items={[{ label: 'Occupancy', color: COLORS.occupancy }]} />
+  const { t } = useI18n()
+  return <Legend items={[{ label: t('chart.occupancy'), color: COLORS.occupancy }]} />
 }
 export function GenderLegend() {
+  const { t } = useI18n()
   return (
     <Legend
       items={[
-        { label: 'Male', color: COLORS.male },
-        { label: 'Female', color: COLORS.female },
+        { label: t('chart.male'), color: COLORS.male },
+        { label: t('chart.female'), color: COLORS.female },
       ]}
     />
   )
@@ -94,7 +96,7 @@ function hourTicks({ from, to }: TimeDomain, stepHours: number) {
   return ticks
 }
 
-function timeAxisProps(domain: TimeDomain, firstPoint: number, timeZone: string) {
+function timeAxisProps(domain: TimeDomain, firstPoint: number, timeZone: string, timeLabel: string) {
   const lo = Math.min(domain.from, firstPoint)
   return {
     dataKey: 't',
@@ -103,21 +105,56 @@ function timeAxisProps(domain: TimeDomain, firstPoint: number, timeZone: string)
     domain: [lo, domain.to],
     ticks: hourTicks(domain, 2),
     tickFormatter: (t: number) => formatHour(t, timeZone),
-    label: { value: 'Time', position: 'insideBottom' as const, offset: -12, fill: COLORS.axis, fontSize: 13, fontWeight: 500 },
+    label: { value: timeLabel, position: 'insideBottom' as const, offset: -12, fill: COLORS.axis, fontSize: 13, fontWeight: 500 },
     allowDataOverflow: true,
     ...axisProps,
   }
 }
 
+interface TipItem {
+  name?: string | number
+  value?: unknown
+  color?: string
+  payload?: { color?: string; fill?: string }
+}
+
+/** Readable tooltip: dark text, a colour dot per series, the value in bold. */
+function ChartTooltip({ active, payload, label, title, format }: {
+  active?: boolean
+  payload?: TipItem[]
+  label?: unknown
+  title?: (label: unknown) => string
+  format?: (value: number) => string
+}) {
+  if (!active || !payload?.length) return null
+  return (
+    <div className="min-w-36 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm shadow-lg shadow-slate-900/10">
+      {title && <p className="mb-1.5 text-xs font-medium text-slate-500 tabular-nums">{title(label)}</p>}
+      <ul className="grid gap-1">
+        {payload.map((p) => (
+          <li key={String(p.name)} className="flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-2 text-slate-600">
+              <i className="size-2.5 rounded-full ring-1 ring-black/10" style={{ background: p.payload?.color ?? p.color ?? p.payload?.fill }} />
+              {p.name}
+            </span>
+            <strong className="font-semibold text-ink tabular-nums">{format ? format(Number(p.value)) : String(Math.round(Number(p.value)))}</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /** Red vertical "LIVE" tag at the top of the now-line, as in the design. */
 function LiveTag({ viewBox }: { viewBox?: { x?: number; y?: number } }) {
+  const { t } = useI18n()
   const x = viewBox?.x ?? 0
   const y = viewBox?.y ?? 0
   return (
     <g transform={`translate(${x}, ${y})`}>
       <rect x={-8} y={-22} width={16} height={34} rx={3} fill={COLORS.live} />
       <text x={0} y={-5} fill="#fff" fontSize={9} fontWeight={700} textAnchor="middle" dominantBaseline="middle" transform="rotate(-90 0 -5)">
-        LIVE
+        {t('chart.live')}
       </text>
     </g>
   )
@@ -132,11 +169,13 @@ interface OccupancyChartProps {
 }
 
 export function OccupancyChart({ buckets, timeZone, domain, liveAt }: OccupancyChartProps) {
-  if (!buckets.length) return <EmptyChart message="No occupancy data for this period." />
+  const { t } = useI18n()
+  if (!buckets.length) return <EmptyChart message={t('chart.noOccupancy')} />
   const data = buckets.map((b) => ({ t: b.utc, value: b.avg }))
   const y = niceScale(Math.max(...data.map((d) => d.value)))
-  const xAxis = timeAxisProps(domain, data[0].t, timeZone)
+  const xAxis = timeAxisProps(domain, data[0].t, timeZone, t('chart.time'))
   return (
+    <div dir="ltr">
     <ResponsiveContainer width="100%" height={260}>
       <AreaChart data={data} margin={{ top: 28, right: 16, bottom: 18, left: 4 }}>
         <defs>
@@ -151,28 +190,28 @@ export function OccupancyChart({ buckets, timeZone, domain, liveAt }: OccupancyC
           domain={[0, y.max]}
           ticks={y.ticks}
           width={48}
-          label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 13, fontWeight: 500 }}
+          label={{ value: t('chart.count'), angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 13, fontWeight: 500 }}
           {...axisProps}
         />
-        <Tooltip
-          labelFormatter={(t) => formatHour(Number(t), timeZone)}
-          formatter={(v) => [Math.round(Number(v)), 'Occupancy']}
-        />
-        <Area type="monotone" dataKey="value" stroke={COLORS.occupancy} strokeWidth={2} fill="url(#occFill)" isAnimationActive={false} />
+        <Tooltip cursor={{ stroke: COLORS.axis, strokeDasharray: '3 3' }} content={<ChartTooltip title={(l) => formatHour(Number(l), timeZone)} />} />
+        <Area type="monotone" dataKey="value" name={t('chart.occupancy')} stroke={COLORS.occupancy} strokeWidth={2} fill="url(#occFill)" isAnimationActive={false} />
         {liveAt != null && liveAt <= domain.to && (
           <ReferenceLine x={liveAt} stroke={COLORS.live} strokeDasharray="4 3" label={<LiveTag />} />
         )}
       </AreaChart>
     </ResponsiveContainer>
+    </div>
   )
 }
 
 export function DemographicsTimeline({ buckets, timeZone, domain }: { buckets: DemographicsBucket[]; timeZone: string; domain: TimeDomain }) {
-  if (!buckets.length) return <EmptyChart message="No demographics data for this period." />
+  const { t } = useI18n()
+  if (!buckets.length) return <EmptyChart message={t('chart.noDemographics')} />
   const data = buckets.map((b) => ({ t: b.utc, male: b.male, female: b.female }))
   const y = niceScale(Math.max(...data.map((d) => Math.max(d.male, d.female))))
-  const xAxis = timeAxisProps(domain, data[0].t, timeZone)
+  const xAxis = timeAxisProps(domain, data[0].t, timeZone, t('chart.time'))
   return (
+    <div dir="ltr">
     <ResponsiveContainer width="100%" height={260}>
       <AreaChart data={data} margin={{ top: 12, right: 16, bottom: 18, left: 4 }}>
         <defs>
@@ -191,59 +230,75 @@ export function DemographicsTimeline({ buckets, timeZone, domain }: { buckets: D
           domain={[0, y.max]}
           ticks={y.ticks}
           width={48}
-          label={{ value: 'Count', angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 13, fontWeight: 500 }}
+          label={{ value: t('chart.count'), angle: -90, position: 'insideLeft', fill: COLORS.axis, fontSize: 13, fontWeight: 500 }}
           {...axisProps}
         />
-        <Tooltip labelFormatter={(t) => formatHour(Number(t), timeZone)} />
-        <Area type="monotone" dataKey="male" name="Male" stroke={COLORS.male} strokeWidth={2} fill="url(#maleFill)" isAnimationActive={false} />
-        <Area type="monotone" dataKey="female" name="Female" stroke={COLORS.female} strokeWidth={2} fill="url(#femaleFill)" isAnimationActive={false} />
+        <Tooltip cursor={{ stroke: COLORS.axis, strokeDasharray: '3 3' }} content={<ChartTooltip title={(l) => formatHour(Number(l), timeZone)} />} />
+        <Area type="monotone" dataKey="male" name={t('chart.male')} stroke={COLORS.male} strokeWidth={2} fill="url(#maleFill)" isAnimationActive={false} />
+        <Area type="monotone" dataKey="female" name={t('chart.female')} stroke={COLORS.female} strokeWidth={2} fill="url(#femaleFill)" isAnimationActive={false} />
       </AreaChart>
     </ResponsiveContainer>
+    </div>
   )
 }
 
 export function DemographicsDonut({ male, female }: { male: number; female: number }) {
+  const { t } = useI18n()
+  // Hovering a segment shows its figures in the middle of the ring (a floating tooltip would cover them).
+  const [active, setActive] = useState<number | null>(null)
   const total = male + female
-  if (!total) return <EmptyChart message="No visitors recorded for this period." />
+  if (!total) return <EmptyChart message={t('chart.noVisitors')} />
   const malePct = Math.round((male / total) * 100)
   const data = [
-    { name: 'Male', value: male, color: COLORS.male },
-    { name: 'Female', value: female, color: COLORS.female },
+    { name: t('chart.male'), value: male, color: COLORS.male },
+    { name: t('chart.female'), value: female, color: COLORS.female },
   ]
   return (
     <div className="grid gap-5">
       <div className="relative">
         <ResponsiveContainer width="100%" height={200}>
           <PieChart>
-            <Pie data={data} dataKey="value" innerRadius={64} outerRadius={88} paddingAngle={3} cornerRadius={6} startAngle={90} endAngle={-270} isAnimationActive={false} stroke="none">
-              {data.map((d) => (
-                <Cell key={d.name} fill={d.color} />
+            <Pie
+              data={data}
+              dataKey="value"
+              innerRadius={64}
+              outerRadius={88}
+              paddingAngle={3}
+              cornerRadius={6}
+              startAngle={90}
+              endAngle={-270}
+              isAnimationActive={false}
+              stroke="none"
+              onMouseEnter={(_, i) => setActive(i)}
+              onMouseLeave={() => setActive(null)}
+            >
+              {data.map((d, i) => (
+                <Cell key={d.name} fill={d.color} fillOpacity={active == null || active === i ? 1 : 0.35} className="cursor-pointer transition-[fill-opacity]" />
               ))}
             </Pie>
-            <Tooltip formatter={(v, n) => [`${v} (${Math.round((Number(v) / total) * 100)}%)`, n]} />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-          <small className="text-xs text-slate-500">Total Crowd</small>
-          <strong className="text-xl font-semibold">100%</strong>
-          <small className="text-xs text-slate-500">{total.toLocaleString()} visitors</small>
+          <small className="text-xs text-slate-500">{active == null ? t('chart.totalCrowd') : data[active].name}</small>
+          <strong className="text-xl font-semibold tabular-nums">{active == null ? 100 : Math.round((data[active].value / total) * 100)}%</strong>
+          <small className="text-xs text-slate-500">{t('chart.visitors', { n: (active == null ? total : data[active].value).toLocaleString() })}</small>
         </div>
       </div>
       <ul className="grid gap-2.5">
         {[
-          { label: 'Males', pct: malePct, count: male, Icon: GenderMaleIcon, chip: 'bg-brand-50 text-brand-600', bar: COLORS.male },
-          { label: 'Females', pct: 100 - malePct, count: female, Icon: GenderFemaleIcon, chip: 'bg-brand-100/60 text-brand-500', bar: COLORS.female },
+          { label: t('chart.males'), pct: malePct, count: male, Icon: GenderMaleIcon, chip: 'text-brand-600', bar: COLORS.male },
+          { label: t('chart.females'), pct: 100 - malePct, count: female, Icon: GenderFemaleIcon, chip: 'text-brand-400', bar: COLORS.female },
         ].map(({ label, pct, count, Icon: G, chip, bar }) => (
           <li key={label} className="flex items-center gap-3">
-            <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${chip}`}>
-              <G size={20} weight="bold" />
+            <span className={`grid size-7 shrink-0 place-items-center ${chip}`}>
+              <G size={22} weight="regular" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="text-slate-600">{label}</span>
                 <span>
                   <strong className="font-semibold">{pct}%</strong>
-                  <span className="ml-1.5 text-xs text-slate-500">{count.toLocaleString()}</span>
+                  <span className="ms-1.5 text-xs text-slate-500">{count.toLocaleString()}</span>
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
