@@ -10,7 +10,7 @@ import {
   WarningCircleIcon,
   type Icon,
 } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
 import { useSite } from '../site/SiteContext'
 import { cx } from '../utils/cx'
 import { dateKeyInZone, formatDateLabel } from '../utils/time'
@@ -163,4 +163,22 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
       </button>
     </nav>
   )
+}
+
+/** Last line of defence: a page that throws while rendering shows an error with Retry instead of a blank screen. */
+export class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? <PageCrashed onRetry={() => this.setState({ failed: false })} /> : this.props.children
+  }
+}
+
+function PageCrashed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n()
+  return <InlineError message={t('page.crashed')} onRetry={onRetry} />
 }

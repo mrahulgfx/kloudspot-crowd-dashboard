@@ -53,6 +53,7 @@ export const en = {
   'page.prev': 'Previous page',
   'page.next': 'Next page',
   'page.label': 'Pagination',
+  'page.crashed': "Something went wrong showing this page.",
 
   'overview.title': 'Overview',
   'overview.subtitle': 'Crowd activity at {site}',
@@ -172,6 +173,7 @@ export const ar: Messages = {
   'page.prev': 'الصفحة السابقة',
   'page.next': 'الصفحة التالية',
   'page.label': 'التنقل بين الصفحات',
+  'page.crashed': 'حدث خطأ أثناء عرض هذه الصفحة.',
 
   'overview.title': 'نظرة عامة',
   'overview.subtitle': 'نشاط الحشود في {site}',

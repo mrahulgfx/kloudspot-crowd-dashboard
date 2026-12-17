@@ -7,6 +7,7 @@ import { config } from '../config'
 import { useSite } from '../site/SiteContext'
 import { AlertsMenu, AlertToasts } from './AlertsMenu'
 import { cx } from '../utils/cx'
+import { PageErrorBoundary } from './Common'
 import { Logo } from './Icons'
 import { LanguageToggle } from './LanguageToggle'
 import { LogoutDialog } from './LogoutDialog'
@@ -195,9 +196,11 @@ export function Layout() {
               </button>
             </div>
           ) : (
-            <Suspense fallback={<div className="skeleton" style={{ height: 240 }} />}>
-              <Outlet />
-            </Suspense>
+            <PageErrorBoundary key={location.pathname}>
+              <Suspense fallback={<div className="skeleton" style={{ height: 240 }} />}>
+                <Outlet />
+              </Suspense>
+            </PageErrorBoundary>
           )}
         </main>
       </div>
